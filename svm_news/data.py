@@ -1,4 +1,4 @@
-"""Section 5.1 : jeux de données Reuters-21578 et 20 Newsgroups."""
+"""Section 5.1 : jeux de donn├®es Reuters-21578 et 20 Newsgroups."""
 import numpy as np
 
 ART_20NG = ["alt.atheism", "talk.religion.misc", "comp.graphics", "sci.space"]
@@ -32,8 +32,8 @@ def load_20ng(classes, max_per_class=0, seed=0):
 
 
 def load_reuters(classes, max_per_class=0, seed=0):
-    """Section 5.1.1 : on garde les documents appartenant à exactement une des classes choisies
-    (les autres étiquettes, par exemple wheat ou corn, sont ignorées : un document 'grain' peut en avoir)."""
+    """Section 5.1.1 : on garde les documents appartenant ├á exactement une des classes choisies
+    (les autres ├®tiquettes, par exemple wheat ou corn, sont ignor├®es : un document 'grain' peut en avoir)."""
     import nltk
     nltk.download("reuters", quiet=True)
     from nltk.corpus import reuters

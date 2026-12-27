@@ -1,11 +1,36 @@
-# Classification de news par SVM : LS-SVM, TWSVM, LS-TWSVM
+# SVM News Classification (LS-SVM / TWSVM / LS-TWSVM)
 
-Impl\u00e9mentation de l'article de Saigal et Khanna (2020), *Multi-category news classification using Support Vector Machine based classifiers*, SN Applied Sciences 2:458.
+Reproduction professionnelle du papier de Saigal & Khanna (2020), *Multi-category news classification using Support Vector Machine based classifiers*, SN Applied Sciences 2:458.
 
-## Pr\u00e9requis
+Le projet implémente les modèles de l'article, le pipeline TF-IDF décrit dans le papier, une interface Streamlit de démonstration, et des tests numériques des équations.
 
-- Python 3.10+
-- Connexion internet au premier lancement (t\u00e9l\u00e9chargement de 20 Newsgroups et Reuters-21578)
+## Fonctionnalités
+
+- Modèles : `LS-SVM`, `TWSVM`, `LS-TWSVM` (One-Against-All, noyau linéaire/RBF)
+- Prétraitement : tokenisation, stemming Porter, stop words, TF-IDF conforme aux équations (24)-(25)
+- Évaluation : validation croisée stratifiée, précision/rappel/F1, matrice de confusion, comparaison avec les valeurs de l'article
+- Extensions : grid search, LSI/RBF, bootstrap CI, test de McNemar
+- Interface Streamlit pour explorer les données, lancer les expériences et prédire un texte
+- Cache disque des résultats d'entraînement/expériences (`artifacts/cache/`) pour éviter de recalculer
+
+## Structure
+
+```text
+.
+├── app.py                  # Interface Streamlit
+├── svm_news/               # Package principal
+│   ├── data.py             # Chargement Reuters-21578 / 20 Newsgroups
+│   ├── preprocessing.py    # Pipeline NLP + TF-IDF (éq. 24-25)
+│   ├── models.py           # LS-SVM, TWSVM, LS-TWSVM (éq. 1-23)
+│   ├── experiments.py      # Validation croisée, métriques, balayages
+│   ├── extensions.py       # Grid search / LSI / RBF / tests statistiques
+│   └── cache.py            # Cache disque (joblib)
+├── tests/                  # Tests (modèles + smoke test UI)
+├── docs/PRESENTATION.md    # Notes de présentation
+├── artifacts/              # Résultats/objets entraînés mis en cache (ignoré par git)
+├── requirements.txt
+└── README.md
+```
 
 ## Installation
 
@@ -20,66 +45,55 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Lancer l'application
+## Utilisation
+
+Lancer l'application :
 
 ```bash
 streamlit run app.py
 ```
 
-## V\u00e9rifier le code
+Le premier lancement peut télécharger les jeux de données (connexion internet requise).
 
-```bash
-python tests.py      # 4 v\u00e9rifications num\u00e9riques des formules
-python test_app.py   # parcourt tous les onglets de l'interface (n\u00e9cessite internet pour Reuters)
+## Cache (pas de ré-entraînement inutile)
+
+Les validations croisées, balayages, grid search et modèles "live" sont mis en cache sur disque dans `artifacts/cache/`.
+Si tu relances la même configuration (dataset, classes, paramètres, seed), les résultats sont rechargés au lieu d'être recalculés.
+
+Pour forcer un recalcul complet, supprime le dossier :
+
+```powershell
+Remove-Item -Recurse -Force artifacts/cache
 ```
 
-## Structure du projet
+## Tests
 
-| Fichier | R\u00f4le |
-|---|---|
-| `app.py` | Interface Streamlit (visualisation 2D, exp\u00e9riences, pr\u00e9diction) |
-| `data.py` | Chargement des jeux de donn\u00e9es (Reuters-21578, 20 Newsgroups) |
-| `preprocessing.py` | Tokenisation, stemming, stop words, MinDF, TF-IDF (\u00e9q. 24-25) |
-| `models.py` | LS-SVM, TWSVM, LS-TWSVM et strat\u00e9gie One-Against-All (\u00e9q. 1-23) |
-| `experiments.py` | Validation crois\u00e9e 5 plis, pr\u00e9cision, rappel, F1, temps |
-| `extensions.py` | Recherche d'hyperparam\u00e8tres, tests statistiques, sous-\u00e9chantillonnage |
-| `tests.py` | V\u00e9rifications num\u00e9riques des formules de l'article |
-| `test_app.py` | Test de bout en bout de l'interface Streamlit |
+```bash
+python -m unittest tests.test_models
+python -m unittest tests.test_app
+```
+
+`tests/test_app.py` est un smoke test Streamlit (il peut être lent selon la machine et nécessite les données disponibles).
 
 ## Correspondance avec l'article
 
-| Article | Fichier |
+| Article | Implémentation |
 |---|---|
-| 3.2 Tokenisation, stemming, stop words, MinDF | `preprocessing.py` |
-| 3.2.3 et 3.3 TF et TF-IDF, \u00e9quations (24) et (25) | `preprocessing.py`, classe `ArticleTfidf` |
-| 2.2 LS-SVM, \u00e9quations (16) \u00e0 (18) | `models.py`, classe `LSSVM` |
-| 2.1 TWSVM, \u00e9quations (2) \u00e0 (8) | `models.py`, classe `TWSVM` (dual r\u00e9solu par L-BFGS-B) |
-| 2.3 LS-TWSVM, \u00e9quations (19) \u00e0 (23) | `models.py`, classe `LSTWSVM` |
-| Versions \u00e0 noyau, \u00e9quations (9) \u00e0 (14) | option `kernel="rbf"` de chaque mod\u00e8le |
-| 4 One-Against-All, algorithmes 1 et 2 | `models.py` (`argmax` des scores, `argmin` des distances) |
-| 5.1 Reuters-21578 et 20 Newsgroups | `data.py` |
-| 5 Validation crois\u00e9e 5 plis, pr\u00e9cision, rappel, F1, temps | `experiments.py` |
-| Fig. 1, Fig. 4 \u00e0 6, Tableaux 1 \u00e0 9 | onglets "Visualisation 2D" et "Exp\u00e9riences" |
+| 3.2 Tokenisation, stemming, stop words, MinDF | `svm_news/preprocessing.py` |
+| 3.2.3 / 3.3 TF-IDF (éq. 24-25) | `svm_news/preprocessing.py` (`ArticleTfidf`) |
+| 2.2 LS-SVM (éq. 16-18) | `svm_news/models.py` (`LSSVM`) |
+| 2.1 TWSVM (éq. 2-8) | `svm_news/models.py` (`TWSVM`) |
+| 2.3 LS-TWSVM (éq. 19-23) | `svm_news/models.py` (`LSTWSVM`) |
+| 4 One-Against-All | `svm_news/models.py` |
+| 5 Évaluation / CV 5 plis | `svm_news/experiments.py` |
+| Visualisation / démo | `app.py` |
 
-## D\u00e9monstration
+## Notes (écarts assumés)
 
-Le d\u00e9roul\u00e9 de la d\u00e9mo (onglet par onglet, questions fr\u00e9quentes, plan de secours) est dans `PRESENTATION.md` (section 14).
+- Les hyperparamètres exacts ne sont pas fournis dans l'article; l'interface permet de les régler.
+- Le solveur TWSVM utilise SciPy (`L-BFGS-B`) plutôt que `quadprog` MATLAB, donc les temps ne sont pas directement comparables.
+- Pour les matrices singulières en TF-IDF, `eps=0` utilise une pseudo-inverse (comportement robuste).
 
-Ordre conseill\u00e9 :
-```bash
-python tests.py
-python test_app.py
-streamlit run app.py
-```
-
-## \u00c9carts par rapport \u00e0 l'article
-
-- **Stop words** : l'article (3.2.1) cite NLTK et mentionne "environ 2000" mots ; aucune liste standard n'atteint ce chiffre. On utilise l'union des listes NLTK et scikit-learn (397 mots), la plus large disponible.
-- **Singularit\u00e9 des matrices (`eps`)** : l'article prend `(H'H)^-1` directement dans MATLAB, ce qui \u00e9choue sur du TF-IDF (plus de mots que de documents -> matrice singuli\u00e8re). Ici, `eps=0` (d\u00e9faut, conforme \u00e0 l'article) bascule automatiquement sur la pseudo-inverse de Moore-Penrose, qui co\u00efncide avec l'inverse quand la matrice est r\u00e9guli\u00e8re. Un `eps > 0` reste r\u00e9glable dans l'interface.
-- **LS-SVM** est r\u00e9solu en forme primale ; le test `test_lssvm_dual_equals_primal` v\u00e9rifie l'\u00e9quivalence avec le syst\u00e8me dual (18).
-- **Temps de TWSVM** : le QPP dual (\u00e9quation 4) est r\u00e9solu par L-BFGS-B (SciPy) au lieu du quadprog de MATLAB utilis\u00e9 dans l'article ; les temps ne sont donc pas comparables aux 3212 s publi\u00e9s.
-- **Reuters** : conforme au 5.1.1 de l'article - on garde les documents appartenant \u00e0 exactement une des 4 classes choisies.
-
-## R\u00e9f\u00e9rence
+## Référence
 
 Saigal, P., Khanna, V. Multi-category news classification using Support Vector Machine based classifiers. *SN Appl. Sci.* 2, 458 (2020). https://doi.org/10.1007/s42452-020-2266-6

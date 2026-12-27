@@ -1,8 +1,25 @@
-"""Vérifications numériques : lancer avec  python tests.py"""
+"""Vérifications numériques des formules de l'article.
+
+Exécution:
+    python -m tests.test_models
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve
 from sklearn.datasets import make_blobs
-from models import LSSVM, LSTWSVM, TWSVM, _box_qp
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from svm_news.models import LSSVM, LSTWSVM, TWSVM, _box_qp
+from scipy.linalg import cho_factor, cho_solve
+from sklearn.datasets import make_blobs
+from svm_news.models import LSSVM, LSTWSVM, TWSVM, _box_qp
 
 
 def binary_data(seed=0, m=60, n=5):

@@ -13,8 +13,8 @@ from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, CountVectorizer
 _TOKEN = re.compile(r"[a-z]{2,}")
 _stemmer = PorterStemmer()
 
-# L'article (§3.2.1) cite NLTK et parle d'« environ 2000 stop words », chiffre que
-# aucune liste standard n'atteint : on utilise l'union des listes NLTK (citée par
+# L'article (┬º3.2.1) cite NLTK et parle d'┬½ environ 2000 stop words ┬╗, chiffre que
+# aucune liste standard n'atteint : on utilise l'union des listes NLTK (cit├®e par
 # l'article) et scikit-learn, soit ~360 mots.
 try:
     _nltk_stopwords.words("english")
@@ -34,7 +34,7 @@ def tokenize(text):
 
 
 def preprocess_steps(text, stop_words=STOP_WORDS):
-    """Retourne les trois étapes pour les afficher : tokens, racines, racines sans stop words.
+    """Retourne les trois ├®tapes pour les afficher : tokens, racines, racines sans stop words.
     Les stop words sont reconnus sur le mot d'origine, puis on garde sa racine."""
     tokens = tokenize(text)
     stems = [_stem(t) for t in tokens]
@@ -51,11 +51,11 @@ def preprocess_corpus(texts):
 
 
 class ArticleTfidf(BaseEstimator, TransformerMixin):
-    """Équations (24) et (25) de l'article.
+    """├ëquations (24) et (25) de l'article.
     TF(t, d) = occurrences de t / nombre de termes retenus du document
-    IDF(t)   = log(|D| / DF(t))      (logarithme népérien)
+    IDF(t)   = log(|D| / DF(t))      (logarithme n├®p├®rien)
     poids    = TF x IDF
-    min_df : on garde les mots présents dans au moins min_df documents (MinDF, section 3.2.2)."""
+    min_df : on garde les mots pr├®sents dans au moins min_df documents (MinDF, section 3.2.2)."""
 
     def __init__(self, min_df=2, max_features=2000):
         self.min_df = min_df

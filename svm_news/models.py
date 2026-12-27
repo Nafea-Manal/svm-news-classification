@@ -1,16 +1,16 @@
-"""Section 2 de l'article : LS-SVM, TWSVM, LS-TWSVM, tous étendus par One-Against-All (section 4).
+"""Section 2 de l'article : LS-SVM, TWSVM, LS-TWSVM, tous ├®tendus par One-Against-All (section 4).
 
-Convention : chaque modèle apprend pour chaque classe k un plan u_k = [w_k ; b_k].
-- LS-SVM : classe prédite = argmax_k (w_k . x + b_k)                  (algorithme 1)
+Convention : chaque mod├¿le apprend pour chaque classe k un plan u_k = [w_k ; b_k].
+- LS-SVM : classe pr├®dite = argmax_k (w_k . x + b_k)                  (algorithme 1)
 - TWSVM et LS-TWSVM : le plan k est proche de la classe k et loin des autres ;
-  classe prédite = argmin_k |w_k . x + b_k| / ||w_k||                (équation 8, algorithme 2)
-Version à noyau : kernel="rbf" remplace x par K(x, C) (équations 9 à 14), C = ensemble d'entraînement.
+  classe pr├®dite = argmin_k |w_k . x + b_k| / ||w_k||                (├®quation 8, algorithme 2)
+Version ├á noyau : kernel="rbf" remplace x par K(x, C) (├®quations 9 ├á 14), C = ensemble d'entra├«nement.
 
-L'article n'utilise aucune régularisation eps : les inverses (H'H)^-1 et (G'G + H'H/c1)^-1
-sont pris directement. Comme ces matrices sont singulières sur du TF-IDF, eps=0 (valeur par
-défaut, conforme à l'article) bascule sur la pseudo-inverse de Moore-Penrose, qui coïncide
-avec l'inverse quand la matrice est inversible ; eps>0 ajoute eps*I comme régularisation
-supplémentaire, réglable dans l'interface."""
+L'article n'utilise aucune r├®gularisation eps : les inverses (H'H)^-1 et (G'G + H'H/c1)^-1
+sont pris directement. Comme ces matrices sont singuli├¿res sur du TF-IDF, eps=0 (valeur par
+d├®faut, conforme ├á l'article) bascule sur la pseudo-inverse de Moore-Penrose, qui co├»ncide
+avec l'inverse quand la matrice est inversible ; eps>0 ajoute eps*I comme r├®gularisation
+suppl├®mentaire, r├®glable dans l'interface."""
 import numpy as np
 import scipy.sparse as sp
 from scipy.linalg import cho_factor, cho_solve
@@ -40,10 +40,10 @@ def _colsum(Z):
 
 
 def _invert(G, eps):
-    """Ferme l'inverse de M = G'G + eps*I utilisée par TWSVM : Cholesky si la matrice
-    est définie positive, pseudo-inverse de Moore-Penrose sinon (eps=0 et matrice
-    singulière, cas TF-IDF ; l'article prend (H'H)^-1 directement dans MATLAB,
-    ce qui échoue sur les matrices singulières)."""
+    """Ferme l'inverse de M = G'G + eps*I utilis├®e par TWSVM : Cholesky si la matrice
+    est d├®finie positive, pseudo-inverse de Moore-Penrose sinon (eps=0 et matrice
+    singuli├¿re, cas TF-IDF ; l'article prend (H'H)^-1 directement dans MATLAB,
+    ce qui ├®choue sur les matrices singuli├¿res)."""
     M = _gram(G)
     if eps:
         M = M + eps * np.eye(M.shape[0])
@@ -56,7 +56,7 @@ def _invert(G, eps):
 
 
 def _spd_solve(M, rhs):
-    """Solution de M x = rhs pour M symétrique définie positive ou singulière
+    """Solution de M x = rhs pour M sym├®trique d├®finie positive ou singuli├¿re
     (pseudo-inverse dans le cas singulier, cf. _invert)."""
     try:
         return np.linalg.solve(M, rhs)
@@ -65,9 +65,9 @@ def _spd_solve(M, rhs):
 
 
 def _box_qp(matvec, m, c, max_iter=500, tol=1e-6):
-    """Maximise e'a - 1/2 a'Qa sous 0 <= a <= c (dual de TWSVM, équation 4).
-    QPP à bornes résolu par L-BFGS-B (SciPy), équivalent du quadprog de MATLAB
-    utilisé dans l'article ; Q n'est jamais formée, seul le produit Q a est demandé."""
+    """Maximise e'a - 1/2 a'Qa sous 0 <= a <= c (dual de TWSVM, ├®quation 4).
+    QPP ├á bornes r├®solu par L-BFGS-B (SciPy), ├®quivalent du quadprog de MATLAB
+    utilis├® dans l'article ; Q n'est jamais form├®e, seul le produit Q a est demand├®."""
     def fg(a):
         qa = matvec(a)
         return 0.5 * a @ qa - a.sum(), qa - 1.0
@@ -102,9 +102,9 @@ class _OAA(BaseEstimator, ClassifierMixin):
 
 
 class LSSVM(_OAA):
-    """Équations (16) à (18) : min 1/2||w||^2 + c/2 ||xi||^2  sous  y_i (w.x_i + b) = 1 - xi_i.
-    Résolu ici en forme primale : (X'X + I/c) w + X'e b = X'y  et  e'X w + m b = e'y,
-    équivalente au système dual (18)."""
+    """├ëquations (16) ├á (18) : min 1/2||w||^2 + c/2 ||xi||^2  sous  y_i (w.x_i + b) = 1 - xi_i.
+    R├®solu ici en forme primale : (X'X + I/c) w + X'e b = X'y  et  e'X w + m b = e'y,
+    ├®quivalente au syst├¿me dual (18)."""
 
     def __init__(self, c=1.0, kernel="linear", gamma=1.0):
         self.c, self.kernel, self.gamma = c, kernel, gamma
@@ -134,10 +134,10 @@ class _Twin(_OAA):
 
 
 class LSTWSVM(_Twin):
-    """Équations (19) à (22) : u = -(G'G + (1/c1) H'H)^-1 G'e2, avec H = [A e1] (classe k), G = [B e2] (reste).
-    G'G et G'e2 se déduisent de la Gram globale : GtG = S - HtH.
-    L'article ne définit aucun eps ; par défaut (eps=0) l'inverse est pris par pseudo-inverse
-    quand la matrice est singulière (cas TF-IDF : plus de mots que de documents)."""
+    """├ëquations (19) ├á (22) : u = -(G'G + (1/c1) H'H)^-1 G'e2, avec H = [A e1] (classe k), G = [B e2] (reste).
+    G'G et G'e2 se d├®duisent de la Gram globale : GtG = S - HtH.
+    L'article ne d├®finit aucun eps ; par d├®faut (eps=0) l'inverse est pris par pseudo-inverse
+    quand la matrice est singuli├¿re (cas TF-IDF : plus de mots que de documents)."""
 
     def __init__(self, c1=1.0, eps=0.0, kernel="linear", gamma=1.0):
         self.c1, self.eps, self.kernel, self.gamma = c1, eps, kernel, gamma
@@ -154,10 +154,10 @@ class LSTWSVM(_Twin):
 
 
 class TWSVM(_Twin):
-    """Équations (2), (4) et (6) : on résout le dual  max e'a - 1/2 a' G (H'H)^-1 G' a, 0 <= a <= c1,
-    puis u = -(H'H)^-1 G' a. Un seul des deux QPP est nécessaire par classe en One-Against-All
-    (algorithme 2). L'article ne définit aucun eps ; eps=0 (défaut) utilise la pseudo-inverse
-    de Moore-Penrose quand H'H est singulière."""
+    """├ëquations (2), (4) et (6) : on r├®sout le dual  max e'a - 1/2 a' G (H'H)^-1 G' a, 0 <= a <= c1,
+    puis u = -(H'H)^-1 G' a. Un seul des deux QPP est n├®cessaire par classe en One-Against-All
+    (algorithme 2). L'article ne d├®finit aucun eps ; eps=0 (d├®faut) utilise la pseudo-inverse
+    de Moore-Penrose quand H'H est singuli├¿re."""
 
     def __init__(self, c1=1.0, eps=0.0, max_iter=500, tol=1e-6, kernel="linear", gamma=1.0):
         self.c1, self.eps, self.max_iter, self.tol = c1, eps, max_iter, tol

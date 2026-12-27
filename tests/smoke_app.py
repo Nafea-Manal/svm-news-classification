@@ -1,4 +1,4 @@
-import time
+﻿import time
 from streamlit.testing.v1 import AppTest
 at = AppTest.from_file("app.py", default_timeout=600)
 at.run()
