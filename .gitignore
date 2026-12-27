@@ -5,6 +5,7 @@ __pycache__/
 venv/
 .env
 .streamlit/secrets.toml
+.streamlit/config.toml
 .DS_Store
 Thumbs.db
 .vscode/
